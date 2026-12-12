@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "id": "social-card",
+  "description": "Replace the headline in a saved layered template, resize it, and publish a PNG.",
+  "parameters": {
+    "template": {
+      "type": "input_file",
+      "description": "Saved .pxd layered document or supported source image."
+    },
+    "headline": {
+      "type": "string",
+      "description": "New text for the Card/Headline layer."
+    },
+    "output": {
+      "type": "new_file",
+      "extension": ".png",
+      "description": "New PNG destination. Existing files are never overwritten."
+    }
+  },
+  "input": {
+    "param": "template"
+  },
+  "steps": [
+    {
+      "op": "replace_text",
+      "id": "headline",
+      "layer_path": ["Card", "Headline"],
+      "text": {
+        "param": "headline"
+      }
+    },
+    {
+      "op": "resize",
+      "id": "resize-card",
+      "width": 1200,
+      "preserve_aspect": true
+    },
+    {
+      "op": "export",
+      "id": "publish-png",
+      "format": "png",
+      "path": {
+        "param": "output"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "param": "output",
+      "format": "png"
+    }
+  ]
+}

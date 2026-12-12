@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pixelmator-pro-mcp.local/schemas/recipe-v1.schema.json",
+  "title": "Pixelmator Pro MCP Workflow Recipe v1",
+  "description": "A typed, ordered recipe that dispatches only registered document operations or guarded semantic UI steps.",
+  "type": "object",
+  "required": ["schema_version", "id", "parameters", "steps"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"},
+    "description": {"type": "string", "maxLength": 500},
+    "parameters": {
+      "type": "object",
+      "propertyNames": {"pattern": "^[A-Za-z][A-Za-z0-9_-]*$"},
+      "additionalProperties": {"$ref": "#/$defs/parameter"}
+    },
+    "input": {"$ref": "#/$defs/parameterReference"},
+    "target_document": {"const": "active_gui"},
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {"oneOf": [
+        {"$ref": "#/$defs/replaceTextStep"},
+        {"$ref": "#/$defs/resizeStep"},
+        {"$ref": "#/$defs/exportStep"},
+        {"$ref": "#/$defs/uiMenuStep"}
+      ]}
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["param", "format"],
+        "properties": {
+          "param": {"type": "string"},
+          "format": {"enum": ["png", "jpg", "jpeg"]}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"steps": {"contains": {"$ref": "#/$defs/uiMenuStep"}}}},
+      "then": {
+        "required": ["target_document"],
+        "not": {"required": ["input"]},
+        "properties": {"steps": {"items": {"$ref": "#/$defs/uiMenuStep"}}}
+      },
+      "else": {"required": ["input"]}
+    }
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "parameterReference": {
+      "type": "object",
+      "required": ["param"],
+      "properties": {"param": {"type": "string"}},
+      "additionalProperties": false
+    },
+    "parameter": {
+      "oneOf": [
+        {"$ref": "#/$defs/stringParameter"},
+        {"$ref": "#/$defs/inputFileParameter"},
+        {"$ref": "#/$defs/newFileParameter"},
+        {"$ref": "#/$defs/integerParameter"},
+        {"$ref": "#/$defs/numberParameter"},
+        {"$ref": "#/$defs/booleanParameter"}
+      ]
+    },
+    "stringParameter": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {"type": {"const": "string"}, "required": {"type": "boolean", "default": true}, "description": {"type": "string", "maxLength": 500}, "default": {"type": "string"}},
+      "additionalProperties": false
+    },
+    "inputFileParameter": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {"type": {"const": "input_file"}, "required": {"type": "boolean", "default": true}, "description": {"type": "string", "maxLength": 500}, "default": {"type": "string"}},
+      "additionalProperties": false
+    },
+    "newFileParameter": {
+      "type": "object",
+      "required": ["type", "extension"],
+      "properties": {"type": {"const": "new_file"}, "extension": {"type": "string", "pattern": "^\\.[A-Za-z0-9]{1,8}$"}, "required": {"type": "boolean", "default": true}, "description": {"type": "string", "maxLength": 500}, "default": {"type": "string"}},
+      "additionalProperties": false
+    },
+    "integerParameter": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {"type": {"const": "integer"}, "required": {"type": "boolean", "default": true}, "description": {"type": "string", "maxLength": 500}, "default": {"type": "integer"}},
+      "additionalProperties": false
+    },
+    "numberParameter": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {"type": {"const": "number"}, "required": {"type": "boolean", "default": true}, "description": {"type": "string", "maxLength": 500}, "default": {"type": "number"}},
+      "additionalProperties": false
+    },
+    "booleanParameter": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {"type": {"const": "boolean"}, "required": {"type": "boolean", "default": true}, "description": {"type": "string", "maxLength": 500}, "default": {"type": "boolean"}},
+      "additionalProperties": false
+    },
+    "stepId": {"type": "string", "minLength": 1, "maxLength": 64},
+    "replaceTextStep": {
+      "type": "object",
+      "required": ["op", "layer_path", "text"],
+      "properties": {
+        "op": {"const": "replace_text"},
+        "id": {"$ref": "#/$defs/stepId"},
+        "layer_path": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "text": {"oneOf": [{"type": "string"}, {"$ref": "#/$defs/parameterReference"}]}
+      },
+      "additionalProperties": false
+    },
+    "resizeStep": {
+      "type": "object",
+      "required": ["op", "width"],
+      "properties": {
+        "op": {"const": "resize"},
+        "id": {"$ref": "#/$defs/stepId"},
+        "width": {"type": "integer", "minimum": 1},
+        "preserve_aspect": {"type": "boolean", "default": true}
+      },
+      "additionalProperties": false
+    },
+    "exportStep": {
+      "type": "object",
+      "required": ["op", "format", "path"],
+      "properties": {
+        "op": {"const": "export"},
+        "id": {"$ref": "#/$defs/stepId"},
+        "format": {"enum": ["png", "jpg", "jpeg"]},
+        "path": {"oneOf": [{"type": "string"}, {"$ref": "#/$defs/parameterReference"}]}
+      },
+      "additionalProperties": false
+    },
+    "uiMenuStep": {
+      "type": "object",
+      "required": ["op", "menu_path", "expected"],
+      "properties": {
+        "op": {"const": "ui_menu"},
+        "id": {"$ref": "#/$defs/stepId"},
+        "menu_path": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "expected": {"$ref": "#/$defs/expectedCondition"}
+      },
+      "additionalProperties": false
+    },
+    "expectedCondition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind"],
+          "properties": {"kind": {"const": "sheet_visible"}, "value": {"type": "string"}},
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["kind", "value"],
+          "properties": {"kind": {"const": "window_title_contains"}, "value": {"type": "string"}},
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["kind"],
+          "properties": {"kind": {"const": "element_exists"}, "label": {"type": "string"}, "role": {"type": "string"}},
+          "anyOf": [{"required": ["label"]}, {"required": ["role"]}],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["kind", "menu_path"],
+          "properties": {"kind": {"const": "menu_item_enabled"}, "menu_path": {"type": "array", "minItems": 1, "items": {"type": "string"}}, "value": {"type": "string"}},
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

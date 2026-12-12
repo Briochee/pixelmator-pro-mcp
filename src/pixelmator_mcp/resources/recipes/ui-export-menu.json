@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "ui-export-menu",
+  "description": "Select Pixelmator's Export for Web menu item in the active document and verify its export sheet appears.",
+  "target_document": "active_gui",
+  "parameters": {},
+  "steps": [
+    {
+      "op": "ui_menu",
+      "id": "open-export-sheet",
+      "menu_path": ["File", "Export for Web…"],
+      "expected": {
+        "kind": "sheet_visible",
+        "value": "Export"
+      }
+    }
+  ]
+}
