@@ -54,7 +54,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m build
 ```
 
-The protocol tests launch a separate stdio server process with a fake backend. They verify tool discovery, structured results and errors, image content, output collision safety, and the UI lease release path. Native Pixelmator fixture checks remain macOS-only. See [the current test evidence](docs/COMPATIBILITY.md) and [the project plan](PROJECT_PLAN.md).
+The protocol tests launch a separate stdio server process with a fake backend. They verify tool discovery, structured results and errors, image content, output collision safety, and the UI lease release path. Native Pixelmator fixture checks remain macOS-only. See [the current test evidence](docs/COMPATIBILITY.md).
 
 ## License
 
