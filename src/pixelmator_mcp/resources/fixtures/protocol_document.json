@@ -1,0 +1,17 @@
+{
+  "document": {
+    "path": "C:/fixtures/sample.pxd",
+    "size_bytes": 2048,
+    "canvas": {"width": 1600, "height": 900},
+    "layers": [
+      {
+        "path": ["Card", "Headline"],
+        "type": "text",
+        "visible": true,
+        "bounds": {"x": 80, "y": 90, "width": 1200, "height": 180},
+        "text": "Fixture headline"
+      }
+    ],
+    "duplicate_layer_names": []
+  }
+}

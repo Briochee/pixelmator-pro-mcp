@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pixelmator-pro-mcp"
+version = "0.1.0"
+description = "A local MCP server for Pixelmator Pro on macOS"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+authors = [{ name = "Pixelmator Pro MCP contributors" }]
+dependencies = [
+  "mcp==2.3.0",
+  "pydantic>=2.12,<3",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: MacOS X",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: MacOS",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+]
+
+[project.optional-dependencies]
+macos = [
+  "pyobjc-framework-Cocoa>=10",
+  "pyobjc-framework-ApplicationServices>=10",
+  "pyobjc-framework-Quartz>=10",
+  "pyobjc-framework-ScreenCaptureKit>=10",
+]
+dev = ["build>=1.2,<2", "pytest>=8,<9"]
+
+[project.scripts]
+pixelmator-mcp = "pixelmator_mcp.cli:main"
+pixelmator-native-smoke = "pixelmator_mcp.macos.smoke:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"pixelmator_mcp.macos" = ["scripts/*.applescript"]
+"pixelmator_mcp.resources" = ["recipes/*.json", "schema/*.json", "fixtures/*.json", "fixtures/*.b64"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+pythonpath = ["src"]
